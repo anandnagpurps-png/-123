@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Интерактивный Атлас растений — Экотропа",
   "main": "main.cjs",
-  "author": "Atlas Plants",
+  "author": "Романюк Давид Витальевич",
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
