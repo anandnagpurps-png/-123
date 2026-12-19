@@ -26,12 +26,18 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
+      - name: Prepare presentation author information
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install python-pptx
+          python scripts/update_presentation.py
+
       - name: Install LibreOffice
         run: |
           sudo apt-get update
           sudo apt-get install -y libreoffice
 
-      - name: Convert PPTX to PDF
+      - name: Convert updated PPTX to PDF
         run: |
           mkdir -p presentation
           libreoffice --headless --convert-to pdf --outdir presentation presentation/Atlas_Rasteniy_presentation.pptx
@@ -42,7 +48,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add presentation/Atlas_Rasteniy_presentation.pdf
+          git add presentation/Atlas_Rasteniy_presentation.pptx presentation/Atlas_Rasteniy_presentation.pdf
           if git diff --cached --quiet; then
             echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           else
