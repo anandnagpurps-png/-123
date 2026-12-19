@@ -1,0 +1,211 @@
+html {
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f4;
+    color: #333;
+}
+
+header, .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background-color: #2c3e50;
+    padding: 10px 20px;
+    display: flex;
+    gap: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+header button,
+.navbar button,
+.nav-btn {
+    background: none;
+    border: 1px solid transparent;
+    box-sizing: border-box;
+    color: white;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-size: 16px;
+    border-radius: 8px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Эффект при наведении в светлой теме — как у кнопки презентации */
+.nav-btn:hover,
+header button:hover,
+.navbar button:hover {
+    background-color: #ffffff;
+    border-color: #e2e8f0;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* Активная вкладка */
+.nav-btn.active {
+    background-color: #2e7d32;
+    color: #ffffff;
+    border-color: #2e7d32;
+}
+
+.nav-btn.active:hover {
+    background-color: #256628;
+    color: #ffffff;
+    border-color: #256628;
+}
+
+/* Эффект при наведении в тёмной теме */
+body.dark-theme .nav-btn:hover,
+body.dark-theme header button:hover,
+body.dark-theme .navbar button:hover,
+body.dark .nav-btn:hover,
+[data-theme="dark"] .nav-btn:hover,
+[data-theme="dark"] header button:hover,
+[data-theme="dark"] .navbar button:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+body.dark-theme .nav-btn.active:hover,
+[data-theme="dark"] .nav-btn.active:hover {
+    background-color: #2e7d32;
+    border-color: #388e3c;
+}
+
+#theme-toggle,
+.theme-toggle,
+header button:last-child,
+.navbar button:last-child {
+    min-width: 145px;
+    justify-content: center;
+}
+
+.view {
+    display: none;
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.view.active {
+    display: block;
+}
+
+.primary-btn {
+    padding: 12px 24px;
+    font-size: 16px;
+    background-color: #27ae60;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.primary-btn:hover {
+    background-color: #219150;
+}
+
+/* Кнопка и карточка презентации */
+.presentation-btn,
+#view-home a,
+#view-home button,
+.presentation-banner a,
+.presentation-banner button {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
+}
+
+.presentation-btn:hover,
+#view-home a:hover,
+#view-home button:hover,
+.presentation-banner a:hover,
+.presentation-banner button:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* === Карточка об авторах проекта === */
+.authors-card {
+    max-width: 960px;
+    margin: 24px auto 0 auto;
+    padding: 24px 28px;
+    background-color: var(--surface-color, #ffffff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.authors-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
+}
+
+.authors-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.authors-badge {
+    background-color: rgba(46, 125, 50, 0.15);
+    color: var(--accent-color, #2e7d32);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.authors-header h3 {
+    margin: 0;
+    font-size: 20px;
+    color: var(--text-color, #1e293b);
+}
+
+.authors-desc {
+    margin: 0 0 18px 0;
+    color: var(--muted-text, #64748b);
+    font-size: 14.5px;
+}
+
+.authors-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.author-item {
+    padding: 14px 16px;
+    background-color: var(--bg-color, #f8fafc);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 12px;
+}
+
+.author-role {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-color, #2e7d32);
+    margin-bottom: 4px;
+}
+
+.author-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-color, #0f172a);
+    margin-bottom: 2px;
+}
+
+.author-info {
+    font-size: 13px;
+    color: var(--muted-text, #64748b);
+}

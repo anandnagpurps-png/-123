@@ -1,0 +1,1700 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Атлас растений — Экотропа</title>
+
+    <meta
+        name="description"
+        content="Интерактивный атлас растений экологической тропы: карта, каталог растений и викторина."
+    >
+
+    <!-- Leaflet: обычная 2D-карта -->
+    <link rel="stylesheet" href="css/leaflet.css">
+
+    <!-- Загрузка сохранённой темы -->
+    <script>
+        try {
+            const savedTheme = localStorage.getItem('theme');
+
+            if (savedTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        } catch (error) {
+            console.warn('Не удалось загрузить тему:', error);
+        }
+    </script>
+
+    <!-- Стили проекта -->
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/map.css">
+    <link rel="stylesheet" href="css/plants.css">
+    <link rel="stylesheet" href="css/quiz.css">
+
+    <style>
+        /* =====================================
+           1. ЦВЕТОВАЯ ПАЛИТРА
+        ===================================== */
+
+        :root {
+            --bg-color: #f5f8f4;
+            --surface-color: #ffffff;
+            --text-color: #1b2b1e;
+            --accent-color: #318342;
+            --accent-dark: #226b32;
+            --accent-text: #ffffff;
+            --border-color: #dce7dc;
+            --muted-text: #68796b;
+            --shadow-color: rgba(36, 78, 42, 0.09);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #111a14;
+            --surface-color: #1b281f;
+            --text-color: #e6eee7;
+            --accent-color: #62bb70;
+            --accent-dark: #398849;
+            --accent-text: #102015;
+            --border-color: #304337;
+            --muted-text: #a4b5a7;
+            --shadow-color: rgba(0, 0, 0, 0.22);
+        }
+
+
+        /* =====================================
+           2. ОБЩИЕ СТИЛИ
+        ===================================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-y: scroll;
+            scrollbar-gutter: stable;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: var(--text-color);
+
+            background:
+                radial-gradient(
+                    circle at 8% 15%,
+                    rgba(76, 175, 80, 0.08),
+                    transparent 28%
+                ),
+                radial-gradient(
+                    circle at 90% 80%,
+                    rgba(129, 199, 132, 0.09),
+                    transparent 30%
+                ),
+                var(--bg-color);
+
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        h1,
+        h2,
+        h3 {
+            letter-spacing: -0.5px;
+        }
+
+
+        /* =====================================
+           3. ШАПКА
+        ===================================== */
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+
+            min-height: 76px;
+            padding: 12px clamp(18px, 4vw, 55px);
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+
+            background: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+
+            box-shadow: 0 3px 18px var(--shadow-color);
+            backdrop-filter: blur(14px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            color: var(--accent-color);
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.6px;
+            white-space: nowrap;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 11px 18px;
+
+            color: var(--text-color);
+            background: transparent;
+
+            border: 1px solid transparent;
+            border-radius: 12px;
+
+            font-size: 14px;
+            font-weight: 600;
+
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--bg-color);
+            border-color: var(--border-color);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            color: var(--accent-text);
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+
+            box-shadow: 0 5px 13px rgba(49, 131, 66, 0.2);
+        }
+
+        #theme-toggle {
+            margin-left: 5px;
+            padding: 11px 16px;
+
+            color: var(--text-color);
+            background: var(--surface-color);
+
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+
+            font-size: 14px;
+            font-weight: 600;
+
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        #theme-toggle:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+
+        /* =====================================
+           4. ОСНОВНОЙ КОНТЕНТ
+        ===================================== */
+
+        main {
+            width: 100%;
+            max-width: 1150px;
+
+            margin: 0 auto;
+            padding: 48px 24px 100px;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+            animation: pageAppear 0.4s ease;
+        }
+
+        @keyframes pageAppear {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .muted-text {
+            color: var(--muted-text);
+        }
+
+
+        /* =====================================
+           5. ГЛАВНАЯ СТРАНИЦА
+        ===================================== */
+
+        .home-hero {
+            position: relative;
+            overflow: hidden;
+
+            padding: 42px;
+            margin-bottom: 28px;
+
+            color: white;
+            border-radius: 24px;
+
+            background:
+                radial-gradient(
+                    circle at 85% 20%,
+                    rgba(255,255,255,0.17),
+                    transparent 27%
+                ),
+                linear-gradient(120deg, #246b37, #419b50);
+
+            box-shadow: 0 14px 35px rgba(37, 112, 55, 0.17);
+        }
+
+        .home-hero::after {
+            content: "🌿";
+
+            position: absolute;
+            right: 7%;
+            top: 50%;
+
+            font-size: clamp(80px, 12vw, 145px);
+            opacity: 0.16;
+
+            transform: translateY(-50%) rotate(-12deg);
+            pointer-events: none;
+        }
+
+        .home-hero-label {
+            display: inline-block;
+
+            padding: 7px 12px;
+            margin-bottom: 14px;
+
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 30px;
+
+            background: rgba(255,255,255,0.12);
+
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+
+        .home-hero h1 {
+            position: relative;
+            z-index: 1;
+
+            max-width: 650px;
+            margin: 0 0 14px;
+
+            font-size: clamp(30px, 4vw, 44px);
+            line-height: 1.15;
+        }
+
+        .home-hero p {
+            position: relative;
+            z-index: 1;
+
+            max-width: 600px;
+            margin: 0;
+
+            color: rgba(255,255,255,0.88);
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        .section-heading {
+            margin: 32px 0 18px;
+        }
+
+        .section-heading h2 {
+            margin: 0 0 8px;
+            font-size: 25px;
+        }
+
+        .section-heading p {
+            margin: 0;
+            color: var(--muted-text);
+            line-height: 1.6;
+        }
+
+
+        /* =====================================
+           6. КАРТА
+        ===================================== */
+
+        .map-card {
+            padding: 12px;
+            margin-bottom: 26px;
+
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+
+            box-shadow: 0 10px 30px var(--shadow-color);
+        }
+
+        #map {
+            width: 100%;
+            height: 480px;
+
+            border-radius: 13px;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        [data-theme="dark"] .leaflet-tile {
+            filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+        }
+
+        .leaflet-control-attribution {
+            display: none !important;
+        }
+
+
+        /* =====================================
+           7. ПРЕЗЕНТАЦИЯ
+        ===================================== */
+
+        .presentation-card {
+            position: relative;
+            overflow: hidden;
+
+            padding: 32px;
+            margin-top: 28px;
+
+            color: white;
+            text-align: center;
+
+            border-radius: 20px;
+
+            background:
+                radial-gradient(
+                    circle at 10% 100%,
+                    rgba(255,255,255,0.12),
+                    transparent 35%
+                ),
+                linear-gradient(135deg, #318342, #1d6030);
+
+            box-shadow: 0 10px 28px rgba(49, 131, 66, 0.18);
+        }
+
+        .presentation-card h3 {
+            margin: 0 0 12px;
+            font-size: 23px;
+        }
+
+        .presentation-card p {
+            max-width: 650px;
+            margin: 0 auto 22px;
+
+            color: rgba(255,255,255,0.87);
+            line-height: 1.6;
+        }
+
+        .presentation-btn {
+            display: inline-block;
+
+            padding: 13px 25px;
+
+            color: #236b35;
+            background: white;
+
+            border-radius: 30px;
+            text-decoration: none;
+
+            font-size: 14px;
+            font-weight: 800;
+
+            transition: 0.2s ease;
+        }
+
+        .presentation-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+        }
+
+
+        /* =====================================
+           8. КАТАЛОГ РАСТЕНИЙ
+        ===================================== */
+
+        #view-plants > h2 {
+            margin-top: 0;
+            font-size: 32px;
+        }
+
+        #view-plants > p {
+            color: var(--muted-text);
+            line-height: 1.6;
+        }
+
+        #plants-container {
+            margin-top: 25px;
+        }
+
+
+        /* =====================================
+           9. ВИКТОРИНА
+        ===================================== */
+
+        .quiz-intro {
+            max-width: 760px;
+            margin: 0 auto 30px;
+        }
+
+        .section-label {
+            display: inline-block;
+
+            margin-bottom: 14px;
+
+            color: var(--accent-color);
+
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+
+        .quiz-intro h2 {
+            margin: 0 0 14px;
+
+            font-size: clamp(28px, 4vw, 40px);
+            line-height: 1.2;
+        }
+
+        .quiz-intro p {
+            max-width: 650px;
+            margin: 0;
+
+            color: var(--muted-text);
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        /* Основная карточка */
+
+        #quiz-container.quiz-panel {
+            display: grid;
+            grid-template-columns: 0.8fr 1.4fr;
+            gap: 0;
+
+            padding: 0;
+            overflow: hidden;
+
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+
+            box-shadow: 0 15px 45px var(--shadow-color);
+        }
+
+        /* Левая декоративная часть */
+
+        .quiz-art {
+            position: relative;
+            overflow: hidden;
+
+            min-height: 340px;
+            padding: 40px 25px;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            color: white;
+            text-align: center;
+
+            background:
+                radial-gradient(
+                    circle at 20% 20%,
+                    rgba(255,255,255,0.17),
+                    transparent 35%
+                ),
+                linear-gradient(145deg, #388e3c, #145d32);
+        }
+
+        .quiz-art::before,
+        .quiz-art::after {
+            content: "";
+
+            position: absolute;
+
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 50%;
+        }
+
+        .quiz-art::before {
+            width: 230px;
+            height: 230px;
+            top: -90px;
+            right: -80px;
+        }
+
+        .quiz-art::after {
+            width: 180px;
+            height: 180px;
+            bottom: -90px;
+            left: -60px;
+        }
+
+        .quiz-art-circle {
+            position: relative;
+            z-index: 1;
+
+            width: 145px;
+            height: 145px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            margin-bottom: 24px;
+
+            background: rgba(255,255,255,0.16);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 50%;
+
+            font-size: 78px;
+
+            box-shadow: 0 10px 35px rgba(0,0,0,0.12);
+
+            animation: plantFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes plantFloat {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-9px);
+            }
+        }
+
+        .quiz-art h3 {
+            position: relative;
+            z-index: 1;
+
+            margin: 0 0 10px;
+
+            color: white;
+            font-size: 24px;
+        }
+
+        .quiz-art p {
+            position: relative;
+            z-index: 1;
+
+            max-width: 230px;
+            margin: 0;
+
+            color: rgba(255,255,255,0.85);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Правая часть */
+
+        .quiz-content {
+            padding: 40px;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+
+            min-width: 0;
+        }
+
+        .quiz-label {
+            margin-bottom: 24px;
+
+            color: var(--accent-color);
+
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.3px;
+        }
+
+        .quiz-label span {
+            margin-right: 5px;
+        }
+
+        .question-block h3 {
+            margin: 0 0 12px;
+            font-size: 23px;
+        }
+
+        .question-block p {
+            color: var(--muted-text);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .quiz-start-btn,
+        .btn-primary {
+            width: fit-content;
+
+            padding: 14px 22px;
+            margin-top: 18px;
+
+            color: white;
+            background: var(--accent-color);
+
+            border: none;
+            border-radius: 12px;
+
+            font-size: 15px;
+            font-weight: 700;
+
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .quiz-start-btn:hover,
+        .btn-primary:hover {
+            background: var(--accent-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(46,125,50,0.22);
+        }
+
+        .quiz-start-btn span {
+            margin-left: 12px;
+            font-size: 18px;
+        }
+
+        .progress:empty,
+        .result-message:empty,
+        #quiz-authors-card:empty {
+            display: none;
+        }
+
+
+        /* =====================================
+           10. АВТОРЫ ПРОЕКТА
+        ===================================== */
+
+        .authors-card {
+            max-width: 960px;
+            margin: 28px auto 0;
+            padding: 25px 28px;
+
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+
+            box-shadow: 0 4px 14px var(--shadow-color);
+            transition: 0.2s ease;
+        }
+
+        .authors-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 9px 24px var(--shadow-color);
+        }
+
+        .authors-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+
+            margin-bottom: 10px;
+        }
+
+        .authors-badge {
+            padding: 5px 11px;
+
+            color: var(--accent-color);
+            background: rgba(76,175,80,0.13);
+
+            border-radius: 20px;
+
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .authors-header h3 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .authors-desc {
+            margin: 0 0 20px;
+
+            color: var(--muted-text);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .authors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 15px;
+        }
+
+        .author-item {
+            padding: 16px;
+
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 13px;
+        }
+
+        .author-role {
+            margin-bottom: 6px;
+
+            color: var(--accent-color);
+
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .author-name {
+            margin-bottom: 3px;
+
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .author-info {
+            color: var(--muted-text);
+            font-size: 13px;
+        }
+
+        /* Кнопка открытия */
+
+        .floating-authors-btn {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            z-index: 1100;
+
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+
+            padding: 14px 19px;
+
+            color: var(--text-color);
+            background: var(--surface-color);
+
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            cursor: pointer;
+
+            box-shadow: 0 6px 20px var(--shadow-color);
+            transition: 0.2s ease;
+        }
+
+        .floating-authors-btn:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-color);
+            box-shadow: 0 10px 25px var(--shadow-color);
+        }
+
+        /* Модальное окно */
+
+        .authors-modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+
+            display: none;
+            align-items: center;
+            justify-content: center;
+
+            padding: 16px;
+
+            background: rgba(0,0,0,0.55);
+            backdrop-filter: blur(4px);
+        }
+
+        .authors-modal-overlay.open {
+            display: flex;
+        }
+
+        .authors-modal-box {
+            position: relative;
+            width: 100%;
+            max-width: 780px;
+        }
+
+        .authors-modal-box .authors-card {
+            margin: 0;
+        }
+
+        .authors-modal-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 2;
+
+            width: 34px;
+            height: 34px;
+
+            color: var(--text-color);
+            background: var(--bg-color);
+
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .authors-modal-close:hover {
+            color: white;
+            background: var(--accent-color);
+        }
+
+
+        /* =====================================
+           11. ТЁМНАЯ ТЕМА
+        ===================================== */
+
+        [data-theme="dark"] .quiz-panel {
+            box-shadow: 0 15px 45px rgba(0,0,0,0.2);
+        }
+
+        [data-theme="dark"] .map-card {
+            background: var(--surface-color);
+        }
+
+        [data-theme="dark"] .presentation-card {
+            box-shadow: 0 10px 28px rgba(0,0,0,0.2);
+        }
+
+
+        /* =====================================
+           12. АДАПТАЦИЯ
+        ===================================== */
+
+        @media (max-width: 750px) {
+
+            header {
+                flex-direction: column;
+                padding: 14px;
+                gap: 12px;
+            }
+
+            nav {
+                gap: 5px;
+            }
+
+            .nav-btn {
+                padding: 9px 11px;
+                font-size: 13px;
+            }
+
+            #theme-toggle {
+                padding: 9px 11px;
+                font-size: 13px;
+            }
+
+            main {
+                padding: 30px 15px 90px;
+            }
+
+            .home-hero {
+                padding: 28px 23px;
+            }
+
+            .home-hero::after {
+                right: -10px;
+                opacity: 0.1;
+            }
+
+            #map {
+                height: 400px;
+            }
+
+            #quiz-container.quiz-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .quiz-art {
+                min-height: 230px;
+                padding: 25px 20px;
+            }
+
+            .quiz-art-circle {
+                width: 100px;
+                height: 100px;
+                margin-bottom: 14px;
+                font-size: 55px;
+            }
+
+            .quiz-content {
+                padding: 28px 22px;
+            }
+
+            .quiz-intro h2 {
+                font-size: 29px;
+            }
+
+            .presentation-card {
+                padding: 27px 19px;
+            }
+
+            .floating-authors-btn {
+                right: 12px;
+                bottom: 12px;
+            }
+        }
+
+        @media (max-width: 420px) {
+
+            .logo {
+                font-size: 19px;
+            }
+
+            .nav-btn {
+                padding: 8px 9px;
+                font-size: 12px;
+            }
+
+            #map {
+                height: 350px;
+            }
+
+            .authors-card {
+                padding: 20px 16px;
+            }
+        }
+
+    </style>
+    <link rel="stylesheet" href="css/refresh.css">
+    <link rel="stylesheet" href="css/premium.css">
+</head>
+
+
+<body>
+
+    <!-- =====================================
+         ШАПКА
+    ====================================== -->
+
+    <header>
+
+        <div class="logo">
+            🌿 Атлас растений
+        </div>
+
+        <nav aria-label="Главная навигация">
+
+            <button
+                class="nav-btn active"
+                type="button"
+                data-view="view-home"
+            >
+                Главная
+            </button>
+
+            <button
+                class="nav-btn"
+                type="button"
+                data-view="view-plants"
+            >
+                Растения
+            </button>
+
+            <button
+                class="nav-btn"
+                type="button"
+                data-view="view-quiz"
+            >
+                Викторина
+            </button>
+
+            <button
+                id="theme-toggle"
+                type="button"
+                aria-label="Сменить тему"
+            >
+                🌙 Тёмная тема
+            </button>
+
+        </nav>
+
+    </header>
+
+
+    <!-- =====================================
+         ОСНОВНОЙ КОНТЕНТ
+    ====================================== -->
+
+    <main>
+
+
+        <!-- =====================================
+             ГЛАВНАЯ СТРАНИЦА
+        ====================================== -->
+
+        <section id="view-home" class="view active">
+
+            <div class="home-hero">
+
+                <span class="home-hero-label">
+                    ИССЛЕДУЙ · ИЗУЧАЙ · СОХРАНЯЙ
+                </span>
+
+                <h1>
+                    Добро пожаловать в Атлас растений
+                </h1>
+
+                <p>
+                    Открой для себя удивительный мир растений нашей
+                    экологической тропы. Изучай виды, исследуй маршрут
+                    и узнавай больше о природе родного края.
+                </p>
+                <button class="premium-hero-cta" type="button" id="hero-catalog-btn">
+                    Исследовать каталог <span>↗</span>
+                </button>
+
+            </div>
+
+            <div class="premium-stats" aria-label="О проекте">
+                <div class="premium-stat"><strong>15</strong><span>точек маршрута</span></div>
+                <div class="premium-stat"><strong>15</strong><span>растений в атласе</span></div>
+                <div class="premium-stat"><strong>23</strong><span>вопроса викторины</span></div>
+            </div>
+
+            <div class="section-heading">
+
+                <span class="section-label">МАРШРУТ ДЛЯ ИССЛЕДОВАНИЯ</span>
+                <h2>Карта экологической тропы</h2>
+
+                <p>
+                    Исследуй маршрут и нажимай на точки,
+                    чтобы познакомиться с растениями.
+                </p>
+
+            </div>
+
+
+            <!-- Карта инициализируется в map.js -->
+
+            <div class="map-card">
+                <div id="map"></div>
+            </div>
+
+
+            <!-- Презентация проекта -->
+
+            <div class="presentation-card">
+
+                <h3>
+                    📽 Презентация проекта «Атлас растений»
+                </h3>
+
+                <p>
+                    Узнай подробнее о маршруте, растениях
+                    и точках наблюдения в нашей презентации.
+                </p>
+
+                <a
+                    href="presentation/Atlas_Rasteniy_presentation.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="presentation-btn"
+                >
+                    Открыть презентацию ↗
+                </a>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =====================================
+             КАТАЛОГ РАСТЕНИЙ
+        ====================================== -->
+
+        <section id="view-plants" class="view">
+
+            <div class="section-heading">
+
+                <span class="section-label">
+                    🌱 ФЛОРА ЭКОЛОГИЧЕСКОЙ ТРОПЫ
+                </span>
+
+                <h2>Каталог растений</h2>
+
+                <p>
+                    Познакомься с растениями нашей экологической
+                    тропы, узнай об их особенностях и значении в природе.
+                </p>
+
+            </div>
+
+
+            <!-- Каталог заполняется через plants.js -->
+
+            <div id="plants-container"></div>
+
+        </section>
+
+
+
+        <!-- =====================================
+             ВИКТОРИНА
+        ====================================== -->
+
+        <section id="view-quiz" class="view">
+
+
+            <div class="quiz-intro">
+
+                <span class="section-label">
+                    🌿 ИНТЕРАКТИВНЫЙ АТЛАС
+                </span>
+
+                <h2>
+                    Насколько хорошо ты знаешь растения?
+                </h2>
+
+                <p>
+                    Проверь свои знания о природе нашей экологической
+                    тропы. Ответь на вопросы и узнай, насколько хорошо
+                    ты знаком с растительным миром.
+                </p>
+
+            </div>
+
+
+            <div id="quiz-container" class="quiz-panel">
+
+
+                <!-- Декоративная часть -->
+
+                <div class="quiz-art">
+
+                    <div class="quiz-art-circle">
+                        🌱
+                    </div>
+
+                    <h3>
+                        Мир растений
+                    </h3>
+
+                    <p>
+                        15 удивительных растений нашей экотропы
+                    </p>
+
+                </div>
+
+
+                <!-- Рабочая часть викторины -->
+
+                <div class="quiz-content">
+
+                    <div class="quiz-label">
+                        <span>🌿</span>
+                        ВИКТОРИНА
+                    </div>
+
+
+                    <!-- Прогресс -->
+
+                    <div
+                        class="progress"
+                        aria-live="polite"
+                    ></div>
+
+
+                    <!-- Вопросы -->
+
+                    <div
+                        class="question-block"
+                        aria-live="polite"
+                    >
+
+                        <h3>
+                            Готов проверить свои знания?
+                        </h3>
+
+                        <p>
+                            Тебя ждут интересные вопросы о растениях,
+                            их особенностях и роли в природе.
+                        </p>
+
+                    </div>
+
+
+                    <!-- Результат ответа -->
+
+                    <div
+                        class="result-message"
+                        aria-live="polite"
+                    ></div>
+
+
+                    <!-- Кнопка запуска -->
+
+                    <button
+                        id="start-quiz-btn"
+                        class="btn-primary quiz-start-btn"
+                        type="button"
+                    >
+                        Начать викторину
+                        <span>→</span>
+                    </button>
+
+
+                    <!-- Дополнительный блок викторины -->
+
+                    <div id="quiz-authors-card"></div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+
+    <!-- =====================================
+         МОДАЛЬНОЕ ОКНО АВТОРОВ
+    ====================================== -->
+
+    <div
+        id="authors-modal"
+        class="authors-modal-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Авторы проекта"
+    >
+
+        <div class="authors-modal-box">
+
+
+            <button
+                id="close-authors-btn"
+                class="authors-modal-close"
+                type="button"
+                aria-label="Закрыть"
+            >
+                ×
+            </button>
+
+
+            <div class="authors-card">
+
+                <div class="authors-header">
+
+                    <span class="authors-badge">
+                        О ПРОЕКТЕ
+                    </span>
+
+                    <h3>
+                        Создатели Атласа растений
+                    </h3>
+
+                </div>
+
+
+                <p class="authors-desc">
+                    Интерактивный путеводитель по экологической
+                    тропе МБОУ «СОШ № 43» г. Белгорода.
+                </p>
+
+
+                <div class="authors-grid">
+
+
+                    <div class="author-item">
+
+                        <div class="author-role">
+                            Разработка и дизайн
+                        </div>
+
+                        <div class="author-name">
+                            Романюк Давид
+                        </div>
+
+                        <div class="author-info">
+                            Ученик 9А класса
+                        </div>
+
+                    </div>
+
+
+                    <div class="author-item">
+
+                        <div class="author-role">
+                            Научный руководитель
+                        </div>
+
+                        <div class="author-name">
+                            Мария Леонидовна
+                        </div>
+
+                        <div class="author-info">
+                            Учитель биологии/экологии
+                        </div>
+
+                    </div>
+
+
+                    <div class="author-item">
+
+                        <div class="author-role">
+                            Идея и помощь в реализации
+                        </div>
+
+                        <div class="author-name">
+                            Денис Александрович
+                        </div>
+
+                        <div class="author-info">
+                            Учитель информатики
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================
+         КНОПКА АВТОРОВ
+    ====================================== -->
+
+    <button
+        id="open-authors-btn"
+        class="floating-authors-btn"
+        type="button"
+    >
+        👥 Авторы проекта
+    </button>
+
+
+
+    <!-- =====================================
+         LEAFLET
+    ====================================== -->
+
+    <script src="js/leaflet.js"></script>
+
+
+
+    <!-- =====================================
+         ПОДКЛЮЧЕНИЕ JS-МОДУЛЕЙ
+    ====================================== -->
+
+    <script type="module">
+
+        import { initMap } from './js/map.js';
+        import { initPlants } from './js/plants.js';
+        import { initQuiz } from './js/quiz.js';
+        import { initPremiumFeatures } from './js/premium.js';
+
+
+        /* =====================================
+           ИНИЦИАЛИЗАЦИЯ КАРТЫ
+        ===================================== */
+
+        try {
+
+            initMap();
+
+        } catch (error) {
+
+            console.error(
+                'Ошибка инициализации карты:',
+                error
+            );
+
+        }
+
+
+        /* =====================================
+           ИНИЦИАЛИЗАЦИЯ КАТАЛОГА
+        ===================================== */
+
+        try {
+
+            await initPlants();
+
+        } catch (error) {
+
+            console.error(
+                'Ошибка загрузки каталога растений:',
+                error
+            );
+
+        }
+
+
+        /* =====================================
+           ИНИЦИАЛИЗАЦИЯ ВИКТОРИНЫ
+        ===================================== */
+
+        try {
+
+            await initQuiz();
+
+        } catch (error) {
+
+            console.error(
+                'Ошибка загрузки викторины:',
+                error
+            );
+
+        }
+
+
+
+        /* Премиальные функции: избранное и быстрый переход */
+        initPremiumFeatures();
+        document.getElementById('hero-catalog-btn')?.addEventListener('click', () => {
+            document.querySelector('.nav-btn[data-view="view-plants"]')?.click();
+        });
+
+        /* =====================================
+           ПЕРЕКЛЮЧЕНИЕ СТРАНИЦ
+        ===================================== */
+
+        const navButtons = document.querySelectorAll('.nav-btn');
+        const views = document.querySelectorAll('.view');
+
+
+        function openView(viewId) {
+
+            const targetView = document.getElementById(viewId);
+
+            if (!targetView) {
+                return;
+            }
+
+            navButtons.forEach(button => {
+
+                button.classList.toggle(
+                    'active',
+                    button.dataset.view === viewId
+                );
+
+            });
+
+
+            views.forEach(view => {
+
+                view.classList.toggle(
+                    'active',
+                    view.id === viewId
+                );
+
+            });
+
+
+            // Обновление размеров карты при возвращении на главную
+
+            if (viewId === 'view-home') {
+
+                setTimeout(() => {
+
+                    if (window.mapInstance) {
+                        window.mapInstance.invalidateSize();
+                    }
+
+                }, 100);
+
+            }
+
+        }
+
+
+        navButtons.forEach(button => {
+
+            button.addEventListener('click', () => {
+
+                openView(button.dataset.view);
+
+            });
+
+        });
+
+
+        // Переход к каталогу при выборе растения на карте
+
+        document.addEventListener('open-plant-card', () => {
+
+            openView('view-plants');
+
+        });
+
+
+
+        /* =====================================
+           ПЕРЕКЛЮЧЕНИЕ ТЕМЫ
+        ===================================== */
+
+        const themeToggle = document.getElementById('theme-toggle');
+
+
+        function updateThemeButton() {
+
+            const isDark =
+                document.documentElement.getAttribute('data-theme') === 'dark';
+
+            themeToggle.textContent = isDark
+                ? '☀️ Светлая тема'
+                : '🌙 Тёмная тема';
+
+        }
+
+
+        updateThemeButton();
+
+
+        themeToggle.addEventListener('click', () => {
+
+            const isDark =
+                document.documentElement.getAttribute('data-theme') === 'dark';
+
+
+            try {
+
+                if (isDark) {
+
+                    document.documentElement.removeAttribute('data-theme');
+
+                    localStorage.setItem('theme', 'light');
+
+                } else {
+
+                    document.documentElement.setAttribute('data-theme', 'dark');
+
+                    localStorage.setItem('theme', 'dark');
+
+                }
+
+            } catch (error) {
+
+                console.warn(
+                    'Не удалось сохранить тему:',
+                    error
+                );
+
+            }
+
+
+            updateThemeButton();
+
+        });
+
+
+
+        /* =====================================
+           МОДАЛЬНОЕ ОКНО АВТОРОВ
+        ===================================== */
+
+        const openAuthorsBtn =
+            document.getElementById('open-authors-btn');
+
+        const closeAuthorsBtn =
+            document.getElementById('close-authors-btn');
+
+        const authorsModal =
+            document.getElementById('authors-modal');
+
+
+        function openAuthorsModal() {
+
+            authorsModal.classList.add('open');
+
+        }
+
+
+        function closeAuthorsModal() {
+
+            authorsModal.classList.remove('open');
+
+        }
+
+
+        openAuthorsBtn.addEventListener(
+            'click',
+            openAuthorsModal
+        );
+
+
+        closeAuthorsBtn.addEventListener(
+            'click',
+            closeAuthorsModal
+        );
+
+
+        // Закрытие по нажатию на фон
+
+        authorsModal.addEventListener('click', event => {
+
+            if (event.target === authorsModal) {
+
+                closeAuthorsModal();
+
+            }
+
+        });
+
+
+        // Закрытие клавишей Escape
+
+        document.addEventListener('keydown', event => {
+
+            if (
+                event.key === 'Escape' &&
+                authorsModal.classList.contains('open')
+            ) {
+
+                closeAuthorsModal();
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

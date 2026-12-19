@@ -1,0 +1,117 @@
+.quiz-content {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.question-text {
+    font-size: 20px;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+.answer-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.answer-btn {
+    padding: 12px 30px;
+    font-size: 18px;
+    cursor: pointer;
+    border: none;
+    border-radius: 5px;
+    color: white;
+}
+
+.answer-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.answer-btn.true {
+    background-color: #28a745;
+}
+
+.answer-btn.false {
+    background-color: #dc3545;
+}
+
+.progress-bar {
+    width: 100%;
+    background-color: #ddd;
+    height: 18px;
+    border-radius: 9px;
+    margin: 20px 0;
+    overflow: hidden;
+}
+
+.progress {
+    height: 100%;
+    background-color: #007bff;
+    width: 0%;
+    transition: width 0.3s;
+}
+
+.feedback {
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+    color: white;
+    text-align: center;
+    font-weight: bold;
+}
+
+.feedback.correct {
+    background-color: #28a745;
+}
+
+.feedback.incorrect {
+    background-color: #dc3545;
+}
+
+/* === Стили кнопок викторины === */
+#start-quiz-btn, #restart-quiz-btn, .answer-btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-right: 10px;
+    margin-top: 12px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+#start-quiz-btn, #restart-quiz-btn {
+    background: linear-gradient(135deg, #2e7d32, #388e3c);
+    color: #ffffff;
+}
+
+.answer-btn.true {
+    background-color: #2e7d32;
+    color: #ffffff;
+}
+
+.answer-btn.false {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+
+.answer-btn:hover, #start-quiz-btn:hover, #restart-quiz-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.feedback.correct { color: #2e7d32; font-size: 16px; }
+.feedback.incorrect { color: #dc2626; font-size: 16px; }
+
+/* === Чёрный текст внутри плашек результата === */
+.feedback,
+.feedback.correct,
+.feedback.incorrect,
+.result-message .feedback {
+    color: #000000 !important;
+    font-weight: 600 !important;
+}
