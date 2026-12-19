@@ -1,0 +1,133 @@
+name: Build presentation and desktop apps
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "presentation/**"
+      - "index.html"
+      - "main.cjs"
+      - "package.json"
+      - ".github/workflows/presentation-and-desktop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  prepare-presentation:
+    name: Convert presentation to PDF
+    runs-on: ubuntu-latest
+    outputs:
+      source_sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Install LibreOffice
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreoffice
+
+      - name: Convert PPTX to PDF
+        run: |
+          mkdir -p presentation
+          libreoffice --headless --convert-to pdf --outdir presentation presentation/Atlas_Rasteniy_presentation.pptx
+          test -s presentation/Atlas_Rasteniy_presentation.pdf
+
+      - name: Commit generated PDF
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add presentation/Atlas_Rasteniy_presentation.pdf
+          if git diff --cached --quiet; then
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Add PDF version of project presentation"
+            git push origin HEAD:main
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload presentation PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: presentation-pdf
+          path: presentation/Atlas_Rasteniy_presentation.pdf
+          if-no-files-found: error
+          retention-days: 30
+
+  build-windows:
+    name: Build Windows installer and portable app
+    needs: prepare-presentation
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare-presentation.outputs.source_sha }}
+
+      - name: Download presentation PDF
+        uses: actions/download-artifact@v4
+        with:
+          name: presentation-pdf
+          path: presentation
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build Windows packages
+        run: npx electron-builder --win nsis portable --publish never
+
+      - name: Upload Windows packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: Atlas-Rasteniy-Windows
+          path: |
+            dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  build-linux:
+    name: Build Linux AppImage
+    needs: prepare-presentation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare-presentation.outputs.source_sha }}
+
+      - name: Download presentation PDF
+        uses: actions/download-artifact@v4
+        with:
+          name: presentation-pdf
+          path: presentation
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build Linux AppImage
+        run: npx electron-builder --linux AppImage --publish never
+
+      - name: Upload Linux package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Atlas-Rasteniy-Linux
+          path: dist/*.AppImage
+          if-no-files-found: error
+          retention-days: 30
