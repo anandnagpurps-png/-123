@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "presentation/**"
+      - "scripts/update_presentation.py"
       - "index.html"
       - "main.cjs"
       - "package.json"
