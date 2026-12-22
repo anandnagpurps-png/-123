@@ -1,0 +1,7 @@
+const VERSION='atlas-offline-v1';
+const CORE=['./','./index.html','./css/base.css','./css/map.css','./css/plants.css','./css/quiz.css','./css/premium.css','./css/atlas-plus.css','./css/leaflet.css','./js/leaflet.js','./js/map.js','./js/plants.js','./js/quiz.js','./js/script.js','./js/premium.js','./js/atlas-plus.js','./js/utils.js','./data/plants.json','./data/trail.json','./data/quiz-questions.json'];
+self.addEventListener('install',event=>event.waitUntil(caches.open(VERSION).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>null)))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('atlas-offline-')&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',event=>{const req=event.request;if(req.method!=='GET')return;const url=new URL(req.url);
+if(url.hostname==='tile.openstreetmap.org'||url.hostname.endsWith('.tile.openstreetmap.org')){event.respondWith(caches.open(VERSION).then(async c=>{const hit=await c.match(req);if(hit)return hit;try{const response=await fetch(req);if(response.ok||response.type==='opaque')c.put(req,response.clone());return response;}catch{return hit||Response.error();}}));return;}
+if(url.origin===self.location.origin)event.respondWith(caches.match(req).then(hit=>hit||fetch(req).then(response=>{if(response.ok)caches.open(VERSION).then(c=>c.put(req,response.clone()));return response;}).catch(()=>caches.match('./index.html'))));});
