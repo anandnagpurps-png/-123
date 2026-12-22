@@ -34,6 +34,7 @@
     <link rel="stylesheet" href="css/map.css">
     <link rel="stylesheet" href="css/plants.css">
     <link rel="stylesheet" href="css/quiz.css">
+    <link rel="stylesheet" href="css/atlas-plus.css">
 
     <style>
         /* =====================================
@@ -1084,6 +1085,8 @@
 
             </div>
 
+            <div id="atlas-progress-panel" class="atlas-progress-panel" aria-live="polite"></div>
+
             <div class="premium-stats" aria-label="О проекте">
                 <div class="premium-stat"><strong>15</strong><span>точек маршрута</span></div>
                 <div class="premium-stat"><strong>15</strong><span>растений в атласе</span></div>
@@ -1106,6 +1109,11 @@
             <!-- Карта инициализируется в map.js -->
 
             <div class="map-card">
+                <div class="atlas-map-toolbar" aria-label="Инструменты карты">
+                    <button type="button" id="map-fit-btn">⌖ Весь маршрут</button>
+                    <button type="button" id="map-locate-btn">◎ Моё местоположение</button>
+                    <span id="map-status" role="status">Карта готова к исследованию</span>
+                </div>
                 <div id="map"></div>
             </div>
 
@@ -1429,6 +1437,7 @@
         import { initPlants } from './js/plants.js';
         import { initQuiz } from './js/quiz.js';
         import { initPremiumFeatures } from './js/premium.js';
+        import { initAtlasPlus } from './js/atlas-plus.js';
 
 
         /* =====================================
@@ -1488,6 +1497,7 @@
 
         /* Премиальные функции: избранное и быстрый переход */
         initPremiumFeatures();
+        initAtlasPlus();
         document.getElementById('hero-catalog-btn')?.addEventListener('click', () => {
             document.querySelector('.nav-btn[data-view="view-plants"]')?.click();
         });
