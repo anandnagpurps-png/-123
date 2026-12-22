@@ -14,27 +14,38 @@ if not prs.slides:
     raise SystemExit("В презентации нет слайдов")
 
 slide = prs.slides[0]
-# Add a distinct author credit near the bottom of the title slide.
-left = Inches(0.55)
-top = prs.slide_height - Inches(0.78)
-width = prs.slide_width - Inches(1.1)
-height = Inches(0.55)
-box = slide.shapes.add_textbox(left, top, width, height)
-tf = box.text_frame
-tf.clear()
-tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-tf.margin_left = Inches(0.08)
-tf.margin_right = Inches(0.08)
-tf.margin_top = Inches(0.02)
-tf.margin_bottom = Inches(0.02)
-p = tf.paragraphs[0]
-p.alignment = PP_ALIGN.CENTER
-run = p.add_run()
-run.text = "Автор: Романюк Давид Витальевич  •  Класс: 9А"
-run.font.name = "Arial"
-run.font.size = Pt(16)
-run.font.bold = True
-run.font.color.rgb = RGBColor(35, 91, 48)
+
+# Remove the extra credit textbox from the previous version, if present.
+for shape in list(slide.shapes):
+    if getattr(shape, "has_text_frame", False):
+        if "Автор: Романюк Давид Витальевич" in shape.text:
+            shape._element.getparent().remove(shape._element)
+
+def add_field_text(left, top, width, text):
+    box = slide.shapes.add_textbox(
+        Inches(left), Inches(top), Inches(width), Inches(0.34)
+    )
+    tf = box.text_frame
+    tf.clear()
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    tf.margin_left = Inches(0.01)
+    tf.margin_right = Inches(0.01)
+    tf.margin_top = 0
+    tf.margin_bottom = 0
+    p = tf.paragraphs[0]
+    p.alignment = PP_ALIGN.LEFT
+    p.space_before = Pt(0)
+    p.space_after = Pt(0)
+    run = p.add_run()
+    run.text = text
+    run.font.name = "Arial"
+    run.font.size = Pt(14)
+    run.font.color.rgb = RGBColor(255, 255, 255)
+
+# Fill the existing white underline fields instead of adding a second caption.
+# Coordinates are aligned to the author and class lines on the title slide.
+add_field_text(1.86, 6.00, 2.70, "Романюк Давид Витальевич")
+add_field_text(5.83, 6.00, 0.85, "9А")
 
 prs.save(path)
-print("Автор и класс добавлены на первый слайд; метаданные обновлены.")
+print("Автор и класс вписаны в белые поля на первом слайде.")
