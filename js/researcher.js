@@ -198,7 +198,7 @@ export function initResearcher() {
     let lastResult = '';
     new MutationObserver(() => {
       const result = quizRoot.querySelector('.results');
-      if (!result) return;
+      if (!result) { lastResult = ''; return; }
       const text = result.textContent || '';
       if (text === lastResult) return;
       lastResult = text;
