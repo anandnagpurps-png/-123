@@ -186,6 +186,10 @@ export function initResearcher() {
 
   exportButton?.addEventListener('click', exportReport);
 
+  document.getElementById('map-search-input')?.addEventListener('input', event => {
+    document.dispatchEvent(new CustomEvent('atlas-map-filter', { detail: { query: event.target.value } }));
+  });
+
   document.addEventListener('click', event => {
     if (event.target.closest('.plant-card')) setTimeout(render, 80);
   });
