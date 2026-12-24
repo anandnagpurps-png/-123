@@ -29,7 +29,7 @@ npm run dist:win
 npm run dist:linux
 ```
 
-Windows: установщик NSIS и portable EXE. Linux: AppImage и DEB. Сборки CI публикуются как отдельные артефакты GitHub Actions; CI не выпускает релиз автоматически.
+Windows: установщик NSIS и portable EXE. Linux: AppImage. Сборки CI публикуются как отдельные артефакты GitHub Actions; CI не выпускает релиз автоматически.
 
 ## Данные
 
