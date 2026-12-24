@@ -1,5 +1,6 @@
 ﻿let mapInstance = null;
-const markersByPlantId = {};\nconst markerEntries = [];
+const markersByPlantId = {};
+const markerEntries = [];
 
 const TRAIL_DATA = {
   start: { lat: 50.563766, lng: 36.549441 },
