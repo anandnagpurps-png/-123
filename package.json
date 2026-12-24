@@ -8,7 +8,7 @@
   "scripts": {
     "start": "electron .",
     "dist:win": "electron-builder --win nsis portable --publish never",
-    "dist:linux": "electron-builder --linux AppImage deb --publish never",
+    "dist:linux": "electron-builder --linux AppImage --publish never",
     "check": "node scripts/check-project.cjs"
   },
   "devDependencies": {
