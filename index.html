@@ -34,7 +34,7 @@
     <link rel="stylesheet" href="css/map.css">
     <link rel="stylesheet" href="css/plants.css">
     <link rel="stylesheet" href="css/quiz.css">
-    <link rel="stylesheet" href="css/atlas-plus.css">
+    <link rel="stylesheet" href="css/atlas-plus.css">\n    <link rel="stylesheet" href="css/researcher.css">
 
     <style>
         /* =====================================
@@ -1039,6 +1039,14 @@
             </button>
 
             <button
+                class="nav-btn"
+                type="button"
+                data-view="view-researcher"
+            >
+                Кабинет
+            </button>
+
+            <button
                 id="theme-toggle"
                 type="button"
                 aria-label="Сменить тему"
@@ -1112,6 +1120,7 @@
                 <div class="atlas-map-toolbar" aria-label="Инструменты карты">
                     <button type="button" id="map-fit-btn">⌖ Весь маршрут</button>
                     <button type="button" id="map-locate-btn">◎ Моё местоположение</button>
+                    <input id="map-search-input" class="map-search" type="search" placeholder="Найти растение на карте…" aria-label="Поиск растения на карте">
                     <span id="map-status" role="status">Карта готова к исследованию</span>
                 </div>
                 <div id="map"></div>
@@ -1175,6 +1184,35 @@
         </section>
 
 
+
+
+        <!-- Кабинет исследователя -->
+        <section id="view-researcher" class="view">
+            <div class="researcher-hero">
+                <div>
+                    <span class="home-hero-label">ЛИЧНЫЙ ПРОФИЛЬ</span>
+                    <h2>Кабинет исследователя</h2>
+                    <p>Твои открытия, достижения и результаты изучения экотропы.</p>
+                    <div class="researcher-progress"><span id="researcher-level-progress"></span></div>
+                    <div id="researcher-level-caption" class="researcher-level-caption">0 очков опыта</div>
+                </div>
+                <div class="researcher-level"><strong id="researcher-level">1</strong><span>уровень</span></div>
+            </div>
+            <div class="researcher-profile">
+                <label for="researcher-name">Имя исследователя</label>
+                <input id="researcher-name" type="text" maxlength="40" placeholder="Введи своё имя">
+                <button id="researcher-export-pdf" class="research-export-btn" type="button">Экспорт отчёта в PDF</button>
+            </div>
+            <div id="researcher-stats" class="researcher-stats" aria-live="polite"></div>
+            <div class="research-section">
+                <h3>Коллекция достижений</h3>
+                <div id="researcher-achievements" class="research-achievements"></div>
+            </div>
+            <div class="research-section">
+                <h3>История викторин</h3>
+                <div id="researcher-history" class="research-history"></div>
+            </div>
+        </section>
 
         <!-- =====================================
              ВИКТОРИНА
@@ -1438,6 +1476,7 @@
         import { initQuiz } from './js/quiz.js';
         import { initPremiumFeatures } from './js/premium.js';
         import { initAtlasPlus } from './js/atlas-plus.js';
+        import { initResearcher } from './js/researcher.js';
 
 
         /* =====================================
@@ -1498,6 +1537,7 @@
         /* Премиальные функции: избранное и быстрый переход */
         initPremiumFeatures();
         initAtlasPlus();
+        initResearcher();
         document.getElementById('hero-catalog-btn')?.addEventListener('click', () => {
             document.querySelector('.nav-btn[data-view="view-plants"]')?.click();
         });
