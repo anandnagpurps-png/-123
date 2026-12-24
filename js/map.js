@@ -1,5 +1,5 @@
 ﻿let mapInstance = null;
-const markersByPlantId = {};
+const markersByPlantId = {};\nconst markerEntries = [];
 
 const TRAIL_DATA = {
   start: { lat: 50.563766, lng: 36.549441 },
@@ -124,10 +124,30 @@ export function initMap() {
       .addTo(mapInstance)
       .bindPopup(popupContent, { maxWidth: 230 });
 
+    markerEntries.push({ marker, title: m.title, category: m.category, plantId: m.plantId });
     if (m.plantId) {
       markersByPlantId[m.plantId] = marker;
     }
   });
+
+  // Поиск по точкам: маркеры остаются на карте, неподходящие приглушаются.
+  if (!mapInstance._atlasFilterAttached) {
+    document.addEventListener('atlas-map-filter', event => {
+      const query = String(event.detail?.query || '').trim().toLocaleLowerCase('ru');
+      let matches = 0;
+      markerEntries.forEach(entry => {
+        const haystack = (entry.title + ' ' + entry.category).toLocaleLowerCase('ru');
+        const visible = !query || haystack.includes(query);
+        entry.marker.setOpacity(visible ? 1 : 0.18);
+        if (visible) matches++;
+      });
+      const status = document.getElementById('map-status');
+      if (status) status.textContent = query
+        ? 'Найдено точек: ' + matches + ' из ' + markerEntries.length
+        : 'Карта готова к исследованию';
+    });
+    mapInstance._atlasFilterAttached = true;
+  }
 
   // Переход в каталог по кнопке в попапе
   mapInstance.on('popupopen', (e) => {
