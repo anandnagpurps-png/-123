@@ -1,4 +1,5 @@
 import { loadJSON } from './utils.js';
+import { recordQuizResult } from './points.js';
 
 let quizData = [];
 let currentQuestion = 0;
@@ -101,12 +102,14 @@ function showResults() {
     const best = Math.max(previousBest, score);
     localStorage.setItem('eco-quiz-best', String(best));
     const percent = Math.round((score / quizData.length) * 100);
+    const reward = recordQuizResult(score, quizData.length);
     questionBlock.innerHTML = `
         <div class="results">
             <div class="results-emblem">${percent >= 80 ? '✦' : '🌿'}</div>
             <h3>Результаты викторины</h3>
             <p>Ваш результат: <strong>${score}</strong> из <strong>${quizData.length}</strong> правильных ответов (${percent}%)</p>
             <p class="quiz-best-score">Лучший результат: ${best} из ${quizData.length}</p>
+            <p class="quiz-xp-reward">+${reward.awarded} XP за эту попытку</p>
             <button id="restart-quiz-btn" class="primary-btn">Пройти заново</button>
         </div>
     `;

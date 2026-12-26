@@ -1,3 +1,5 @@
+import { recordPlantVisit, recordDailyTask, localDay } from './points.js';
+
 const STORAGE = {
   favorites: 'atlas-favorites-v1',
   journal: 'atlas-field-journal-v1',
@@ -10,7 +12,7 @@ const STORAGE = {
 const read = (key, fallback) => { try { const v=JSON.parse(localStorage.getItem(key)||'null'); return v ?? fallback; } catch { return fallback; } };
 const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const today = () => new Date().toISOString().slice(0,10);
+const today = () => localDay();
 const plantText = p => [p.name,p.category,p.short,p.details,p.habitat,p.ecological_role,p.edible,p.danger].join(' ').toLowerCase();
 
 export async function initAtlasFeatures() {
@@ -45,19 +47,14 @@ export async function initAtlasFeatures() {
   photoCategory.innerHTML = '<option value="">Любая группа</option>' + categories.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
 
   const markVisited = id => {
-    const progress = read(STORAGE.progress, {visited:[],quizWins:0,best:0});
-    progress.visited = Array.isArray(progress.visited) ? progress.visited : [];
-    if (!progress.visited.includes(id)) {
-      progress.visited.push(id);
-      write(STORAGE.progress, progress);
-      document.dispatchEvent(new CustomEvent('atlas-progress-updated'));
-    }
+    recordPlantVisit(id);
     const journal = read(STORAGE.journal, {dailyDate:'',dailyDone:false,streak:0,lastVisit:''});
     if (journal.dailyDate === today() && journal.dailyPlant === id && !journal.dailyDone) {
       journal.dailyDone = true;
-      journal.streak = journal.lastVisit === new Date(Date.now()-86400000).toISOString().slice(0,10) ? (journal.streak||0)+1 : 1;
+      journal.streak = journal.lastVisit === localDay(new Date(Date.now()-86400000)) ? (journal.streak||0)+1 : 1;
       journal.lastVisit = today();
       write(STORAGE.journal, journal);
+      recordDailyTask(today(), id);
       renderDaily();
     }
   };
@@ -89,6 +86,16 @@ export async function initAtlasFeatures() {
     detail.showModal();
     markVisited(id);
   }
+
+  document.addEventListener('open-plant-card', event => {
+    const id = event.detail?.plantId;
+    if (!id || !plants[id]) return;
+    search.value = '';
+    category.value = '';
+    favoritesOnly.checked = false;
+    renderCards();
+    openDetail(id);
+  });
 
   container.addEventListener('click', event => {
     const button = event.target.closest('[data-action]');

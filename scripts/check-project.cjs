@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const { spawnSync } = require('node:child_process');
 const modules = [
   'js/map.js', 'js/plants.js', 'js/quiz.js', 'js/premium.js',
-  'js/atlas-plus.js', 'js/researcher.js', 'js/atlas-features.js', 'js/utils.js'
+  'js/atlas-plus.js', 'js/researcher.js', 'js/atlas-features.js', 'js/points.js', 'js/game.js', 'js/utils.js'
 ];
 const run = (args, input) => {
   const result = spawnSync(process.execPath, args, { input, encoding: 'utf8' });
@@ -29,8 +29,10 @@ for (const file of ['index.html', 'css/atlas-features.css', 'presentation/Atlas_
   if (!fs.existsSync(file)) throw new Error('Missing required app asset: ' + file);
 }
 const html = fs.readFileSync('index.html', 'utf8');
-for (const id of ['view-encyclopedia', 'encyclopedia-grid', 'plant-detail-dialog', 'backup-export', 'saved-profile-select']) {
+for (const id of ['view-encyclopedia', 'encyclopedia-grid', 'plant-detail-dialog', 'backup-export', 'saved-profile-select', 'view-game', 'plant-game', 'researcher-point-log']) {
   if (!html.includes('id="' + id + '"')) throw new Error('Missing UI element: ' + id);
 }
+if (html.includes('id="view-plants"')) throw new Error('Legacy plants tab must be removed.');
+if (!html.includes('data-view="view-encyclopedia"')) throw new Error('Encyclopedia navigation is missing.');
 JSON.parse(fs.readFileSync('package.json', 'utf8'));
 console.log('Syntax and JSON checks passed.');

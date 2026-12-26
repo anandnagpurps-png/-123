@@ -1027,9 +1027,9 @@
             <button
                 class="nav-btn"
                 type="button"
-                data-view="view-plants"
+                data-view="view-encyclopedia"
             >
-                Растения
+                Энциклопедия
             </button>
 
             <button
@@ -1048,7 +1048,13 @@
                 Кабинет
             </button>
 
-            <button class="nav-btn" type="button" data-view="view-encyclopedia">Энциклопедия</button>
+            <button
+                class="nav-btn"
+                type="button"
+                data-view="view-game"
+            >
+                Игра
+            </button>
 
             <button
                 id="theme-toggle"
@@ -1092,7 +1098,7 @@
                     и узнавай больше о природе родного края.
                 </p>
                 <button class="premium-hero-cta" type="button" id="hero-catalog-btn">
-                    Исследовать каталог <span>↗</span>
+                    Открыть энциклопедию <span>↗</span>
                 </button>
 
             </div>
@@ -1163,32 +1169,7 @@
              КАТАЛОГ РАСТЕНИЙ
         ====================================== -->
 
-        <section id="view-plants" class="view">
-
-            <div class="section-heading">
-
-                <span class="section-label">
-                    🌱 ФЛОРА ЭКОЛОГИЧЕСКОЙ ТРОПЫ
-                </span>
-
-                <h2>Каталог растений</h2>
-
-                <p>
-                    Познакомься с растениями нашей экологической
-                    тропы, узнай об их особенностях и значении в природе.
-                </p>
-
-            </div>
-
-
-            <!-- Каталог заполняется через plants.js -->
-
-            <div id="plants-container"></div>
-
-        </section>
-
-
-
+        
 
         <!-- Расширенная энциклопедия и инструменты полевого исследования -->
         <section id="view-encyclopedia" class="view">
@@ -1232,6 +1213,18 @@
             </section>
         </section>
 
+        <!-- Мини-игра по определению растений -->
+        <section id="view-game" class="view">
+            <div class="section-heading">
+                <span class="section-label">🎮 ИГРА · ПРОВЕРЬ СЕБЯ</span>
+                <h2>Угадай растение</h2>
+                <p>Определи растение по фотографии и набирай опыт для своего профиля исследователя.</p>
+            </div>
+            <div id="plant-game" class="plant-game" aria-live="polite">
+                <p>Загрузка игры…</p>
+            </div>
+        </section>
+
         <!-- Кабинет исследователя -->
         <section id="view-researcher" class="view">
             <div class="researcher-hero">
@@ -1250,6 +1243,10 @@
                 <button id="researcher-export-pdf" class="research-export-btn" type="button">Экспорт отчёта в PDF</button>
             </div>
             <div id="researcher-stats" class="researcher-stats" aria-live="polite"></div>
+            <div class="research-section">
+                <h3>За что начислен опыт</h3>
+                <div id="researcher-point-log" class="researcher-point-log"></div>
+            </div>
             <div class="research-section">
                 <h3>Коллекция достижений</h3>
                 <div id="researcher-achievements" class="research-achievements"></div>
@@ -1523,7 +1520,7 @@
     <script type="module">
 
         import { initMap } from './js/map.js';
-        import { initPlants } from './js/plants.js';
+        import { initGame } from './js/game.js';
         import { initQuiz } from './js/quiz.js';
         import { initPremiumFeatures } from './js/premium.js';
         import { initAtlasPlus } from './js/atlas-plus.js';
@@ -1543,24 +1540,6 @@
 
             console.error(
                 'Ошибка инициализации карты:',
-                error
-            );
-
-        }
-
-
-        /* =====================================
-           ИНИЦИАЛИЗАЦИЯ КАТАЛОГА
-        ===================================== */
-
-        try {
-
-            await initPlants();
-
-        } catch (error) {
-
-            console.error(
-                'Ошибка загрузки каталога растений:',
                 error
             );
 
@@ -1591,8 +1570,9 @@
         initAtlasPlus();
         initResearcher();
         await initAtlasFeatures();
+        await initGame();
         document.getElementById('hero-catalog-btn')?.addEventListener('click', () => {
-            document.querySelector('.nav-btn[data-view="view-plants"]')?.click();
+            document.querySelector('.nav-btn[data-view="view-encyclopedia"]')?.click();
         });
 
         /* =====================================
@@ -1659,11 +1639,11 @@
         });
 
 
-        // Переход к каталогу при выборе растения на карте
+        // Переход к энциклопедии при выборе растения на карте
 
         document.addEventListener('open-plant-card', () => {
 
-            openView('view-plants');
+            openView('view-encyclopedia');
 
         });
 

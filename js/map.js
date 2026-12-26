@@ -116,7 +116,7 @@ export function initMap() {
         </div>
         <h4 class="map-popup-title">${m.title}</h4>
         <button class="map-popup-btn" data-plant-id="${m.plantId}">
-          Открыть в каталоге →
+          Открыть в энциклопедии →
         </button>
       </div>
     `;
@@ -156,7 +156,7 @@ export function initMap() {
     if (btn && !btn.dataset.listenerAttached) {
       btn.addEventListener('click', () => {
         const plantId = btn.dataset.plantId;
-        const plantsNavBtn = document.querySelector('.nav-btn[data-view="view-plants"]');
+        const plantsNavBtn = document.querySelector('.nav-btn[data-view="view-encyclopedia"]');
         if (plantsNavBtn) plantsNavBtn.click();
         document.dispatchEvent(new CustomEvent('open-plant-card', { detail: { plantId } }));
       });

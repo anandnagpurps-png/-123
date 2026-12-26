@@ -1,3 +1,5 @@
+import { getProgress } from './points.js';
+
 const PROGRESS_KEY = 'atlas-progress-v1';
 const PROFILE_KEY = 'atlas-researcher-profile-v1';
 const HISTORY_KEY = 'atlas-quiz-history-v1';
@@ -60,16 +62,12 @@ export function initResearcher() {
   }
 
   function getCurrentState() {
-    const current = readJSON(PROGRESS_KEY, { visited: [], quizWins: 0, best: 0 });
-    current.visited = Array.isArray(current.visited) ? current.visited : [];
-    current.quizWins = Number(current.quizWins) || 0;
-    current.best = Number(current.best) || 0;
-    return current;
+    return getProgress();
   }
 
   function render() {
     const current = getCurrentState();
-    const points = current.visited.length * 10 + current.quizWins * 15 + Math.floor(current.best / 10);
+    const points = Number(current.points) || 0;
     const level = Math.floor(points / 100) + 1;
     const inLevel = points % 100;
     if (levelNode) levelNode.textContent = String(level);
@@ -79,7 +77,8 @@ export function initResearcher() {
     if (stats) {
       stats.replaceChildren(
         createStat('Растений изучено', current.visited.length, 'Из 15 точек маршрута'),
-        createStat('Викторин пройдено', current.quizWins, 'Завершённых попыток'),
+        createStat('Дней с викториной', current.quizWins, 'Первая попытка каждого дня'),
+        createStat('Игровых дней', current.gamesPlayed || 0, 'Дни с завершённой игрой'),
         createStat('Лучший результат', current.best + '%', 'Личный рекорд'),
         createStat('Очки опыта', points, 'За исследование и знания')
       );
@@ -91,7 +90,9 @@ export function initResearcher() {
       ['🌳', 'Ботаник', 'Изучи все 15 растений', current.visited.length >= 15],
       ['🧠', 'Эрудит', 'Заверши первую викторину', current.quizWins >= 1],
       ['🏅', 'Отличный результат', 'Набери не менее 80%', current.best >= 80],
-      ['🧭', 'Следопыт', 'Изучи 10 растений', current.visited.length >= 10]
+      ['🧭', 'Следопыт', 'Изучи 10 растений', current.visited.length >= 10],
+      ['🎮', 'Игрок-ботаник', 'Заверши первую игру', (current.gamesPlayed || 0) >= 1],
+      ['🏆', 'Мастер игры', 'Набери 80% в игре', (current.gameBest || 0) >= 80]
     ];
     if (achievements) {
       achievements.replaceChildren(...badges.map(([icon, title, hint, unlocked]) => {
@@ -106,6 +107,29 @@ export function initResearcher() {
         card.append(symbol, heading, description);
         return card;
       }));
+    }
+
+    const pointLog = document.getElementById('researcher-point-log');
+    if (pointLog) {
+      const events = Object.values(current.pointEvents || {}).filter(item => item && item.label && Number(item.points) > 0).sort((a,b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0,8);
+      pointLog.replaceChildren();
+      if (!events.length) {
+        const empty = document.createElement('p');
+        empty.className = 'research-empty';
+        empty.textContent = 'Пока нет начислений. Открой растения, выполни задание дня или сыграй в игру.';
+        pointLog.append(empty);
+      } else {
+        events.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'research-point-row';
+          const label = document.createElement('span');
+          label.textContent = item.label;
+          const amount = document.createElement('b');
+          amount.textContent = '+' + (Number(item.points) || 0) + ' XP';
+          row.append(label, amount);
+          pointLog.append(row);
+        });
+      }
     }
 
     if (historyNode) {
@@ -135,7 +159,7 @@ export function initResearcher() {
   function exportReport() {
     const current = getCurrentState();
     const name = (profile.name || 'Исследователь').trim();
-    const points = current.visited.length * 10 + current.quizWins * 15 + Math.floor(current.best / 10);
+    const points = Number(current.points) || 0;
     const unlocked = [
       current.visited.length >= 1 && 'Первый шаг',
       current.visited.length >= 5 && 'Любознательный',
@@ -165,10 +189,12 @@ export function initResearcher() {
       <div class="metrics">
         <div class="metric"><b>${current.visited.length} / 15</b>Изучено растений</div>
         <div class="metric"><b>${current.quizWins}</b>Завершено викторин</div>
-        <div class="metric"><b>${current.best}%</b>Лучший результат</div>
+        <div class="metric"><b>${current.best}%</b>Лучший результат викторины</div>
+        <div class="metric"><b>${current.gameBest || 0}%</b>Лучший результат игры</div>
         <div class="metric"><b>${points}</b>Очков опыта · уровень ${Math.floor(points/100)+1}</div>
       </div>
       <h2>Полученные достижения</h2><p>${safeText(unlocked.join(' · ') || 'Пока нет полученных достижений')}</p>
+      <h2>Очки опыта</h2><p>${safeText(points + ' XP · уровень ' + (Math.floor(points/100)+1))}</p>
       <h2>История викторин</h2>
       <table><thead><tr><th>Дата</th><th>Ответы</th><th>Результат</th></tr></thead><tbody>${rows || '<tr><td colspan="3">Попыток пока нет</td></tr>'}</tbody></table>
       <p class="meta">Атлас растений — интерактивный путеводитель по экологической тропе.</p>
@@ -211,5 +237,6 @@ export function initResearcher() {
     }).observe(quizRoot, { childList: true, subtree: true });
   }
   window.addEventListener('storage', render);
+  document.addEventListener('atlas-progress-updated', render);
   render();
 }
