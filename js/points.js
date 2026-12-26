@@ -59,8 +59,9 @@ function commit(state, awarded) {
 export function recordPlantVisit(id) {
   if (!id) return { points: getState().points, awarded: 0 };
   const state = getState();
-  if (!state.visited.includes(id)) state.visited.push(id);
-  const awarded = award(state, 'plant:' + id, 10, 'Новое растение: ' + id);
+  const isNew = !state.visited.includes(id);
+  if (isNew) state.visited.push(id);
+  const awarded = isNew ? award(state, 'plant:' + id, 10, 'Новое растение: ' + id) : 0;
   return commit(state, awarded);
 }
 export function recordDailyTask(day, plantId) {
