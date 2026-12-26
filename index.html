@@ -35,6 +35,7 @@
     <link rel="stylesheet" href="css/plants.css">
     <link rel="stylesheet" href="css/quiz.css">
     <link rel="stylesheet" href="css/atlas-plus.css">
+    <link rel="stylesheet" href="css/atlas-features.css">
     <link rel="stylesheet" href="css/researcher.css">
 
     <style>
@@ -1047,6 +1048,8 @@
                 Кабинет
             </button>
 
+            <button class="nav-btn" type="button" data-view="view-encyclopedia">Энциклопедия</button>
+
             <button
                 id="theme-toggle"
                 type="button"
@@ -1186,6 +1189,48 @@
 
 
 
+
+        <!-- Расширенная энциклопедия и инструменты полевого исследования -->
+        <section id="view-encyclopedia" class="view">
+            <div class="section-heading">
+                <span class="section-label">🌿 ПОЛЕВОЙ СПРАВОЧНИК</span>
+                <h2>Энциклопедия растений</h2>
+                <p>Ищи виды, изучай подробные карточки, добавляй растения в избранное и сравнивай их.</p>
+            </div>
+            <div class="encyclopedia-tools">
+                <input id="encyclopedia-search" type="search" placeholder="Поиск по названию и описанию…" aria-label="Поиск по энциклопедии">
+                <select id="encyclopedia-category" aria-label="Группа растений"><option value="">Все группы</option></select>
+                <label><input id="encyclopedia-favorites" type="checkbox"> Только избранное</label>
+            </div>
+            <div id="encyclopedia-grid" class="encyclopedia-grid" aria-live="polite"></div>
+            <div class="section-heading"><span class="section-label">СРАВНИТЕЛЬНАЯ ТАБЛИЦА</span><h2>Сравнение растений</h2></div>
+            <div id="plant-compare-output" class="plant-compare-output"></div>
+            <div id="daily-field-task" class="daily-field-task" aria-live="polite"></div>
+            <section class="field-guide">
+                <span class="feature-kicker">ФОТО И ПРИЗНАКИ</span>
+                <h3>Помощник определения растения</h3>
+                <p>Добавь фотографию, выбери группу и введи заметные признаки. Помощник подберёт похожие карточки из локального атласа. Это поиск по описаниям, а не автоматическое распознавание изображения.</p>
+                <div class="field-guide-controls">
+                    <label>Фотография<input id="plant-photo-input" type="file" accept="image/*"></label>
+                    <label>Группа<select id="plant-photo-category"><option value="">Любая группа</option></select></label>
+                    <label>Признаки<input id="plant-photo-keywords" type="search" placeholder="Например: белые цветки, кустарник"></label>
+                    <button id="plant-photo-find" type="button">Найти совпадения</button>
+                </div>
+                <div id="plant-photo-preview" class="plant-photo-preview"></div>
+                <div id="plant-photo-results"></div>
+            </section>
+            <section class="backup-panel">
+                <span class="feature-kicker">СОХРАННОСТЬ ДАННЫХ</span>
+                <h3>Резервная копия</h3>
+                <p>Сохрани прогресс, профиль, достижения, историю викторин, избранное и журнал исследования в JSON-файл.</p>
+                <div class="backup-actions"><button id="backup-export" type="button">Экспортировать копию</button><button id="backup-restore" type="button">Восстановить копию</button><input id="backup-import" type="file" accept="application/json,.json" hidden></div>
+            </section>
+            <section class="profile-tools">
+                <div><label>Сохранённые профили<select id="saved-profile-select"></select></label></div>
+                <div><label>Название нового профиля<input id="saved-profile-name" maxlength="32" placeholder="Например, Исследователь 2"></label></div>
+                <div class="profile-actions"><button id="saved-profile-save" type="button">Сохранить текущий профиль</button><button id="saved-profile-load" type="button">Загрузить выбранный</button><button id="saved-profile-delete" type="button">Удалить профиль</button></div>
+            </section>
+        </section>
 
         <!-- Кабинет исследователя -->
         <section id="view-researcher" class="view">
@@ -1338,6 +1383,11 @@
          МОДАЛЬНОЕ ОКНО АВТОРОВ
     ====================================== -->
 
+    <dialog id="plant-detail-dialog" class="plant-detail-dialog" aria-label="Карточка растения">
+        <button id="plant-detail-close" class="plant-detail-close" type="button">Закрыть ✕</button>
+        <div id="plant-detail-content"></div>
+    </dialog>
+
     <div
         id="authors-modal"
         class="authors-modal-overlay"
@@ -1478,6 +1528,7 @@
         import { initPremiumFeatures } from './js/premium.js';
         import { initAtlasPlus } from './js/atlas-plus.js';
         import { initResearcher } from './js/researcher.js';
+        import { initAtlasFeatures } from './js/atlas-features.js';
 
 
         /* =====================================
@@ -1539,6 +1590,7 @@
         initPremiumFeatures();
         initAtlasPlus();
         initResearcher();
+        await initAtlasFeatures();
         document.getElementById('hero-catalog-btn')?.addEventListener('click', () => {
             document.querySelector('.nav-btn[data-view="view-plants"]')?.click();
         });
