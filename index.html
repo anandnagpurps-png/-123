@@ -1200,20 +1200,7 @@
                 <div id="plant-photo-preview" class="plant-photo-preview"></div>
                 <div id="plant-photo-results"></div>
             </section>
-            <section class="backup-panel">
-                <span class="feature-kicker">СОХРАННОСТЬ ДАННЫХ</span>
-                <h3>Резервная копия</h3>
-                <p>Сохрани прогресс, профиль, достижения, историю викторин, избранное и журнал исследования в JSON-файл.</p>
-                <div class="backup-actions"><button id="backup-export" type="button">Экспортировать копию</button><button id="backup-restore" type="button">Восстановить копию</button><input id="backup-import" type="file" accept="application/json,.json" hidden></div>
-            </section>
-            <section class="profile-tools">
-                <div><label>Сохранённые профили<select id="saved-profile-select"></select></label></div>
-                <div><label>Название нового профиля<input id="saved-profile-name" maxlength="32" placeholder="Например, Исследователь 2"></label></div>
-                <div class="profile-actions"><button id="saved-profile-save" type="button">Сохранить текущий профиль</button><button id="saved-profile-load" type="button">Загрузить выбранный</button><button id="saved-profile-delete" type="button">Удалить профиль</button></div>
-            </section>
-        </section>
-
-        <!-- Мини-игра по определению растений -->
+            <!-- Мини-игра по определению растений -->
         <section id="view-game" class="view">
             <div class="section-heading">
                 <span class="section-label">🎮 ИГРА · ПРОВЕРЬ СЕБЯ</span>
@@ -1255,6 +1242,18 @@
                 <h3>История викторин</h3>
                 <div id="researcher-history" class="research-history"></div>
             </div>
+        <section class="backup-panel">
+                <span class="feature-kicker">СОХРАННОСТЬ ДАННЫХ</span>
+                <h3>Резервная копия</h3>
+                <p>Сохрани прогресс, профиль, достижения, историю викторин, избранное и журнал исследования в JSON-файл.</p>
+                <div class="backup-actions"><button id="backup-export" type="button">Экспортировать копию</button><button id="backup-restore" type="button">Восстановить копию</button><input id="backup-import" type="file" accept="application/json,.json" hidden></div>
+            </section>
+            <section class="profile-tools">
+                <div><label>Сохранённые профили<select id="saved-profile-select"></select></label></div>
+                <div><label>Название нового профиля<input id="saved-profile-name" maxlength="32" placeholder="Например, Исследователь 2"></label></div>
+                <div class="profile-actions"><button id="saved-profile-save" type="button">Сохранить текущий профиль</button><button id="saved-profile-load" type="button">Загрузить выбранный</button><button id="saved-profile-delete" type="button">Удалить профиль</button></div>
+            </section>
+        </section>
         </section>
 
         <!-- =====================================
