@@ -47,12 +47,6 @@ export async function initAtlasFeatures() {
   photoCategory.innerHTML = '<option value="">Любая группа</option>' + categories.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
 
   const markVisited = id => {
-    const progress = read(STORAGE.progress, {visited:[],quizWins:0,best:0});
-    progress.visited = Array.isArray(progress.visited) ? progress.visited : [];
-    if (!progress.visited.includes(id)) {
-      progress.visited.push(id);
-      write(STORAGE.progress, progress);
-    }
     recordPlantVisit(id);
     const journal = read(STORAGE.journal, {dailyDate:'',dailyDone:false,streak:0,lastVisit:''});
     if (journal.dailyDate === today() && journal.dailyPlant === id && !journal.dailyDone) {
