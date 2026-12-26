@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = __dirname;
+// A stable origin is required so localStorage and the offline cache survive app restarts.
+const PORT = 3210;
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -54,9 +56,8 @@ function startLocalServer() {
     });
 
     server.once('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const address = server.address();
-      resolve(`http://127.0.0.1:${address.port}/`);
+    server.listen(PORT, '127.0.0.1', () => {
+      resolve(`http://127.0.0.1:${PORT}/`);
     });
   });
 }
