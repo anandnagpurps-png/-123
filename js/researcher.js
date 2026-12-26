@@ -111,7 +111,7 @@ export function initResearcher() {
 
     const pointLog = document.getElementById('researcher-point-log');
     if (pointLog) {
-      const events = Object.values(current.pointEvents || {}).filter(item => item && item.label).sort((a,b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0,8);
+      const events = Object.values(current.pointEvents || {}).filter(item => item && item.label && Number(item.points) > 0).sort((a,b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0,8);
       pointLog.replaceChildren();
       if (!events.length) {
         const empty = document.createElement('p');
